@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>억매방 영어학원 관리사이트</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, "Noto Sans KR", sans-serif;
+      background: #f4f7fb;
+      color: #1f2937;
+    }
+
+    header {
+      background: linear-gradient(135deg, #3157d5, #6d5ce7);
+      color: white;
+      padding: 24px 30px;
+    }
+
+    header h1 {
+      margin: 0 0 8px;
+      font-size: 26px;
+    }
+
+    header p {
+      margin: 0;
+      opacity: 0.9;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      min-height: calc(100vh - 105px);
+    }
+
+    nav {
+      background: white;
+      border-right: 1px solid #e5e7eb;
+      padding: 20px 14px;
+    }
+
+    nav button {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      padding: 13px 14px;
+      margin-bottom: 6px;
+      border-radius: 10px;
+      text-align: left;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    nav button:hover,
+    nav button.active {
+      background: #eef2ff;
+      color: #3157d5;
+      font-weight: bold;
+    }
+
+    main {
+      padding: 26px;
+    }
+
+    .page {
+      display: none;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(150px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 5px 18px rgba(31, 41, 55, 0.06);
+    }
+
+    .card strong {
+      display: block;
+      font-size: 26px;
+      margin-top: 8px;
+      color: #3157d5;
+    }
+
+    .panel {
+      background: white;
+      border-radius: 14px;
+      padding: 22px;
+      margin-bottom: 20px;
+      box-shadow: 0 5px 18px rgba(31, 41, 55, 0.06);
+    }
+
+    h2 {
+      margin-top: 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      padding: 12px 10px;
+      border-bottom: 1px solid #e5e7eb;
+      text-align: left;
+      font-size: 14px;
+    }
+
+    th {
+      background: #f8fafc;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      padding: 11px;
+      border: 1px solid #d1d5db;
+      border-radius: 9px;
+      font-size: 14px;
+      margin-top: 6px;
+    }
+
+    textarea {
+      min-height: 110px;
+      resize: vertical;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 14px;
+      font-weight: bold;
+    }
+
+    .btn {
+      border: 0;
+      background: #3157d5;
+      color: white;
+      padding: 11px 17px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .btn.secondary {
+      background: #64748b;
+    }
+
+    .btn:disabled {
+      background: #aab2c8;
+      cursor: not-allowed;
+    }
+
+    .status {
+      display: inline-block;
+      padding: 5px 9px;
+      border-radius: 20px;
+      font-size: 12px;
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .notice {
+      padding: 15px;
+      border-radius: 10px;
+      background: #fff7ed;
+      color: #9a3412;
+      line-height: 1.6;
+    }
+
+    .report-preview {
+      min-height: 220px;
+      padding: 20px;
+      border: 1px dashed #a5b4fc;
+      border-radius: 12px;
+      background: #f8faff;
+      line-height: 1.7;
+    }
+
+    @media (max-width: 800px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      nav {
+        display: flex;
+        overflow-x: auto;
+        border-right: 0;
+        border-bottom: 1px solid #e5e7eb;
+      }
+
+      nav button {
+        min-width: 140px;
+      }
+
+      .cards {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      main {
+        padding: 16px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>억매방 영어학원 관리사이트</h1>
+    <p>초등학교 1~6학년 학생 관리 · 출결 · 영어 학습 · 학부모 보고서</p>
+  </header>
+
+  <div class="layout">
+    <nav>
+      <button class="menu active" data-page="dashboard">대시보드</button>
+      <button class="menu" data-page="students">학생 관리</button>
+      <button class="menu" data-page="attendance">출결 관리</button>
+      <button class="menu" data-page="learning">영어 학습 관리</button>
+      <button class="menu" data-page="counsel">상담 및 알림</button>
+      <button class="menu" data-page="report">AI 학습보고서</button>
+    </nav>
+
+    <main>
+      <section id="dashboard" class="page active">
+        <h2>오늘의 학원 현황</h2>
+
+        <div class="cards">
+          <div class="card">
+            전체 학생
+            <strong>30명</strong>
+          </div>
+
+          <div class="card">
+            오늘 출석
+            <strong>27명</strong>
+          </div>
+
+          <div class="card">
+            결석 학생
+            <strong>3명</strong>
+          </div>
+
+          <div class="card">
+            상담 예정
+            <strong>4건</strong>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>관리 안내</h2>
+          <p>
+            현재는 데이터베이스 연결 전 단계이므로 예시 학생 30명으로 작동합니다.
+            실제 학생 정보와 OpenAI API 연결은 핵심 순서에 따라 차례대로 진행합니다.
+          </p>
+        </div>
+      </section>
+
+      <section id="students" class="page">
+        <div class="panel">
+          <h2>학생 관리</h2>
+
+          <input
+            type="text"
+            id="studentSearch"
+            placeholder="학생 이름 또는 학년 검색"
+          />
+
+          <div style="overflow-x:auto; margin-top:16px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>번호</th>
+                  <th>이름</th>
+                  <th>학년</th>
+                  <th>반</th>
+                  <th>학습 상태</th>
+                </tr>
+              </thead>
+              <tbody id="studentTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="attendance" class="page">
+        <div class="panel">
+          <h2>출결 관리</h2>
+
+          <label>
+            출결 날짜
+            <input type="date" id="attendanceDate" />
+          </label>
+
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>학생</th>
+                  <th>학년</th>
+                  <th>출결 상태</th>
+                </tr>
+              </thead>
+              <tbody id="attendanceTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="learning" class="page">
+        <div class="panel">
+          <h2>영어 학습 관리</h2>
+
+          <label>
+            학생 선택
+            <select id="learningStudent"></select>
+          </label>
+
+          <label>
+            단어 점수
+            <input type="number" min="0" max="100" placeholder="예: 85" />
+          </label>
+
+          <label>
+            리딩 점수
+            <input type="number" min="0" max="100" placeholder="예: 90" />
+          </label>
+
+          <label>
+            리스닝 점수
+            <input type="number" min="0" max="100" placeholder="예: 88" />
+          </label>
+
+          <label>
+            스피킹 상태
+            <select>
+              <option>기초</option>
+              <option>보통</option>
+              <option>향상</option>
+              <option>우수</option>
+            </select>
+          </label>
+
+          <label>
+            학습 메모
+            <textarea placeholder="학생의 학습 내용과 변화를 기록하세요."></textarea>
+          </label>
+
+          <button class="btn" type="button" onclick="showSavedMessage()">
+            학습 내용 임시 저장
+          </button>
+
+          <p id="saveMessage"></p>
+        </div>
+      </section>
+
+      <section id="counsel" class="page">
+        <div class="panel">
+          <h2>상담 및 알림</h2>
+
+          <label>
+            학생 선택
+            <select id="counselStudent"></select>
+          </label>
+
+          <label>
+            상담 내용
+            <textarea placeholder="학부모 상담 내용이나 전달 사항을 입력하세요."></textarea>
+          </label>
+
+          <label>
+            알림 예정일
+            <input type="date" />
+          </label>
+
+          <button class="btn" type="button" onclick="showCounselMessage()">
+            상담 내용 임시 저장
+          </button>
+
+          <p id="counselMessage"></p>
+        </div>
+      </section>
+
+      <section id="report" class="page">
+        <div class="panel">
+          <h2>AI 학습보고서 생성</h2>
+
+          <label>
+            학생 선택
+            <select id="reportStudent"></select>
+          </label>
+
+          <label>
+            보고서 양식
+            <select id="reportType">
+              <option value="story">성장 스토리</option>
+              <option value="weekly">주간 체크</option>
+              <option value="classic">클래식 리포트</option>
+            </select>
+          </label>
+
+          <label>
+            선생님 메모
+            <textarea
+              id="teacherMemo"
+              placeholder="학생의 학습 변화와 다음 목표를 입력하세요."
+            ></textarea>
+          </label>
+
+          <button class="btn" type="button" onclick="makePreview()">
+            예시 보고서 미리보기
+          </button>
+        </div>
+
+        <div class="panel">
+          <h2>보고서 미리보기</h2>
+
+          <div id="reportPreview" class="report-preview">
+            학생과 보고서 양식을 선택한 뒤 미리보기 버튼을 눌러주세요.
+          </div>
+
+          <div style="margin-top:15px;">
+            <button class="btn" disabled>이미지 저장</button>
+            <button class="btn secondary" disabled>PDF 저장</button>
+            <button class="btn secondary" disabled>카카오톡 공유</button>
+          </div>
+
+          <div class="notice" style="margin-top:16px;">
+            OpenAI API 연결과 이미지·PDF 저장, 휴대폰 공유 기능은
+            GitHub와 Vercel 배포가 완료된 후 3단계에서 연결합니다.
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const students = Array.from({ length: 30 }, (_, index) => {
+      const number = index + 1;
+      const grade = (index % 6) + 1;
+
+      return {
+        number,
+        name: `예시학생${String(number).padStart(2, "0")}`,
+        grade: `${grade}학년`,
+        className: ["파닉스반", "리딩반", "문법반"][index % 3],
+        status: "학습 중"
+      };
+    });
+
+    const menuButtons = document.querySelectorAll(".menu");
+    const pages = document.querySelectorAll(".page");
+
+    menuButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        menuButtons.forEach((item) => item.classList.remove("active"));
+        pages.forEach((page) => page.classList.remove("active"));
+
+        button.classList.add("active");
+        document.getElementById(button.dataset.page).classList.add("active");
+      });
+    });
+
+    function renderStudentTable(list) {
+      const table = document.getElementById("studentTable");
+
+      table.innerHTML = list
+        .map(
+          (student) => `
+            <tr>
+              <td>${student.number}</td>
+              <td>${student.name}</td>
+              <td>${student.grade}</td>
+              <td>${student.className}</td>
+              <td><span class="status">${student.status}</span></td>
+            </tr>
+          `
+        )
+        .join("");
+    }
+
+    function renderAttendance() {
+      const table = document.getElementById("attendanceTable");
+
+      table.innerHTML = students
+        .map(
+          (student) => `
+            <tr>
+              <td>${student.name}</td>
+              <td>${student.grade}</td>
+              <td>
+                <select aria-label="${student.name} 출결 상태">
+                  <option>출석</option>
+                  <option>지각</option>
+                  <option>결석</option>
+                  <option>보강</option>
+                </select>
+              </td>
+            </tr>
+          `
+        )
+        .join("");
+    }
+
+    function fillStudentSelects() {
+      const selectIds = [
+        "learningStudent",
+        "counselStudent",
+        "reportStudent"
+      ];
+
+      selectIds.forEach((id) => {
+        const select = document.getElementById(id);
+
+        select.innerHTML = students
+          .map(
+            (student) =>
+              `<option value="${student.name}">${student.name} · ${student.grade}</option>`
+          )
+          .join("");
+      });
+    }
+
+    document
+      .getElementById("studentSearch")
+      .addEventListener("input", (event) => {
+        const keyword = event.target.value.trim().toLowerCase();
+
+        const result = students.filter(
+          (student) =>
+            student.name.toLowerCase().includes(keyword) ||
+            student.grade.includes(keyword)
+        );
+
+        renderStudentTable(result);
+      });
+
+    function showSavedMessage() {
+      document.getElementById("saveMessage").textContent =
+        "예시 화면에 임시 저장되었습니다.";
+    }
+
+    function showCounselMessage() {
+      document.getElementById("counselMessage").textContent =
+        "예시 상담 내용이 임시 저장되었습니다.";
+    }
+
+    function makePreview() {
+      const student = document.getElementById("reportStudent").value;
+      const reportType = document.getElementById("reportType").value;
+      const memo =
+        document.getElementById("teacherMemo").value.trim() ||
+        "수업 참여도가 좋아지고 있으며, 꾸준한 복습이 필요합니다.";
+
+      let content = "";
+
+      if (reportType === "story") {
+        content = `
+          <h3>${student} 성장 스토리</h3>
+          <p><strong>지난달</strong> 기본 단어와 문장 읽기를 중심으로 학습했습니다.</p>
+          <p><strong>이번 달</strong> 읽기 속도와 수업 참여가 좋아졌습니다.</p>
+          <p><strong>다음 목표</strong> 배운 표현을 말하기 활동에 적용합니다.</p>
+        `;
+      } else if (reportType === "weekly") {
+        content = `
+          <h3>${student} 주간 체크</h3>
+          <p>단어: 꾸준히 향상 중</p>
+          <p>리딩: 문장 이해력이 좋아짐</p>
+          <p>리스닝: 핵심 표현 듣기 연습 필요</p>
+          <p>스피킹: 짧은 문장 말하기에 자신감이 생김</p>
+        `;
+      } else {
+        content = `
+          <h3>${student} 클래식 리포트</h3>
+          <p><strong>점수 변화</strong> 지난 평가보다 향상되었습니다.</p>
+          <p><strong>학습 내용</strong> 단어, 리딩, 리스닝, 스피킹 통합 학습</p>
+          <p><strong>선생님 코멘트</strong> ${memo}</p>
+        `;
+      }
+
+      document.getElementById("reportPreview").innerHTML = content;
+    }
+
+    document.getElementById("attendanceDate").valueAsDate = new Date();
+
+    renderStudentTable(students);
+    renderAttendance();
+    fillStudentSelects();
+  </script>
+</body>
+</html>
